@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificate Verification</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <h1>📜 Certificate Verification</h1>
+    <p>Upload your certificate file and verify it instantly.</p>
+</header>
+
+<main>
+    <div class="card">
+        <input type="file" id="certificate"><br>
+        <button onclick="verifyCert()">Verify Certificate</button>
+    </div>
+
+    <div id="response"></div>
+</main>
+
+<script>
+function showMessage(msg) {
+    document.getElementById("response").innerText = msg;
+}
+
+async function verifyCert() {
+    const fileInput = document.getElementById("certificate");
+    if (!fileInput.files[0]) {
+        showMessage("Please select a certificate file!");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("certificate", fileInput.files[0]);
+
+    const res = await fetch("/verify-certificate", {
+        method: "POST",
+        body: formData
+    });
+
+    const data = await res.json();
+    showMessage(data.message + (data.certificate_text ? "\n\nCertificate Text:\n" + data.certificate_text : ""));
+}
+</script>
+
+</body>
+</html>

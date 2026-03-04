@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PKI Online Exam System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<header>
+    <h1>🎓 PKI Online Examination System</h1>
+    <p>Submit exams securely and receive digitally signed certificates.</p>
+</header>
+
+<main>
+    <div class="container">
+
+        <!-- Generate Keys -->
+        <div class="card">
+            <i class="fa-solid fa-key fa-3x"></i>
+            <h2>Generate RSA Keys 🔑</h2>
+            <p>Create your personal RSA key pair to sign submissions and verify certificates.</p>
+            <button onclick="generateKeys()">Generate Keys</button>
+        </div>
+
+        <!-- Submit Exam -->
+        <div class="card">
+            <i class="fa-solid fa-file-upload fa-3x"></i>
+            <h2>Submit Exam 📝</h2>
+            <p>Sign and encrypt your exam before submission to ensure authenticity and confidentiality.</p>
+            <input type="text" id="studentName" placeholder="Your Name"><br>
+            <input type="file" id="examFile"><br>
+            <button onclick="submitExam()">Submit Exam</button>
+        </div>
+
+        <!-- Request Certificate -->
+        <div class="card">
+            <i class="fa-solid fa-certificate fa-3x"></i>
+            <h2>Request Certificate 🏆</h2>
+            <p>Receive a digitally signed certificate confirming your exam result.</p>
+            <input type="text" id="certName" placeholder="Student Name"><br>
+            <input type="text" id="certResult" placeholder="Result (Pass/Fail)"><br>
+            <button onclick="requestCertificate()">Get Certificate</button>
+        </div>
+
+        <!-- Navigate to Verification -->
+        <div class="card">
+            <i class="fa-solid fa-shield-check fa-3x"></i>
+            <h2>Verify Certificate ✅</h2>
+            <p>Go to the verification page to validate any certificate issued by the system.</p>
+            <a href="{{ url_for('verify_page') }}"><button>Go to Verification</button></a>
+        </div>
+
+    </div>
+
+    <div id="response"></div>
+</main>
+
+<script>
+function showMessage(msg) {
+    document.getElementById("response").innerText = msg;
+}
+
+async function generateKeys() {
+    const res = await fetch("/generate-keys", { method: "POST" });
+    const data = await res.json();
+    showMessage(data.message);
+}
+
+async function submitExam() {
+    const fileInput = document.getElementById("examFile");
+    const name = document.getElementById("studentName").value;
+    if (!fileInput.files[0] || !name) {
+        showMessage("Please enter name and select exam file.");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", fileInput.files[0]);
+    formData.append("name", name);
+
+    const res = await fetch("/submit", { method: "POST", body: formData });
+    const data = await res.json();
+    showMessage(data.message);
+}
+
+async function requestCertificate() {
+    const name = document.getElementById("certName").value;
+    const result = document.getElementById("certResult").value;
+    if (!name || !result) {
+        showMessage("Please enter name and result.");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("name", name);
+    formData.append("result", result);
+
+    const res = await fetch("/certificate", { method: "POST", body: formData });
+    const data = await res.json();
+    showMessage(data.message);
+}
+</script>
+
+</body>
+</html>
